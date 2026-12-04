@@ -12,36 +12,36 @@ test.describe('Display Module', () => {
     displayPage = new DisplayPage(page);
   });
 
-  test('DIS-UI-005 - Switch to dark mode', async ({ page }) => {
+  test('DIS-UI-005 - Switch to dark mode', async () => {
     await displayPage.ensureTheme('light');
     await displayPage.toggleTheme();
 
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
+    await expect(displayPage.themeRoot).toHaveAttribute('data-theme', 'dark');
+    await expect(displayPage.themeRoot).toHaveAttribute('data-bs-theme', 'dark');
     await expect(displayPage.themeButtonText).toHaveText('Light');
     await expect(displayPage.themeButton).toHaveAttribute('aria-label', 'Switch to light mode');
     await expect(displayPage.themeButton).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('DIS-HP-002 - Switch to light mode', async ({ page }) => {
+  test('DIS-HP-002 - Switch to light mode', async () => {
     await displayPage.ensureTheme('dark');
     await displayPage.toggleTheme();
 
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'light');
+    await expect(displayPage.themeRoot).toHaveAttribute('data-theme', 'light');
+    await expect(displayPage.themeRoot).toHaveAttribute('data-bs-theme', 'light');
     await expect(displayPage.themeButtonText).toHaveText('Dark');
     await expect(displayPage.themeButton).toHaveAttribute('aria-label', 'Switch to dark mode');
     await expect(displayPage.themeButton).toHaveAttribute('aria-pressed', 'false');
   });
 
-  test('DIS-UP-010 - Keyboard accessibility', async ({ page }) => {
+  test('DIS-UP-010 - Keyboard accessibility', async () => {
     await displayPage.ensureTheme('light');
     await displayPage.focusThemeButton();
     await expect(displayPage.themeButton).toBeFocused();
 
     await displayPage.activateThemeButtonWithKeyboard('Enter');
 
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(displayPage.themeRoot).toHaveAttribute('data-theme', 'dark');
     await expect(displayPage.themeButtonText).toHaveText('Light');
     await expect(displayPage.themeButton).toHaveAttribute('aria-pressed', 'true');
   });
