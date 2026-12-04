@@ -23,24 +23,24 @@ test.describe('Notifications Module', () => {
     await expect(notificationsPage.deleteAllButton).toBeVisible();
   });
 
-  test('NOT-002 - Navigate to the second notification page', async ({ page }) => {
+  test('NOT-002 - Navigate to the second notification page', async () => {
     await notificationsPage.goto();
-    await expect(page.locator('body')).toContainText(/Page 1 of \d+/);
+    await expect(notificationsPage.body).toContainText(/Page 1 of \d+/);
 
     await notificationsPage.goToPageTwo();
 
-    await expect(page).toHaveURL(/\/Notifications\?page=2/);
-    await expect(page.locator('body')).toContainText(/Page 2 of \d+/);
+    await expect(notificationsPage.page.url()).toMatch(/\/Notifications\?page=2$/);
+    await expect(notificationsPage.body).toContainText(/Page 2 of \d+/);
   });
 
-  test('NOT-003 - Browser back returns to the first notification page', async ({ page }) => {
+  test('NOT-003 - Browser back returns to the first notification page', async () => {
     await notificationsPage.goto();
     await notificationsPage.goToPageTwo();
-    await expect(page.locator('body')).toContainText(/Page 2 of \d+/);
+    await expect(notificationsPage.body).toContainText(/Page 2 of \d+/);
 
-    await page.goBack();
+    await notificationsPage.goBack();
 
-    await expect(page).toHaveURL(/\/Notifications$/);
-    await expect(page.locator('body')).toContainText(/Page 1 of \d+/);
+    await expect(notificationsPage.page).toHaveURL(/\/Notifications$/);
+    await expect(notificationsPage.body).toContainText(/Page 1 of \d+/);
   });
 });
