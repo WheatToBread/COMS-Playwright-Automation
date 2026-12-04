@@ -29,7 +29,7 @@ test.describe('Notifications Module', () => {
 
     await notificationsPage.goToPageTwo();
 
-    await expect(notificationsPage.page.url()).toMatch(/\/Notifications\?page=2$/);
+    await expect(notificationsPage.page).toHaveURL(/\/Notifications\?page=2$/);
     await expect(notificationsPage.body).toContainText(/Page 2 of \d+/);
   });
 
