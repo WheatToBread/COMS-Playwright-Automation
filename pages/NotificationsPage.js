@@ -1,24 +1,38 @@
-
 class NotificationsPage {
   constructor(page) {
     this.page = page;
   }
 
+  get heading() {
+    return this.page.getByRole('heading', { name: 'Notifications' });
+  }
+
+  get unreadSummary() {
+    return this.page.locator('body');
+  }
+
+  get notificationLinks() {
+    return this.page.locator('main a[href^="/Notifications/Open/"]');
+  }
+
+  get markAllReadButton() {
+    return this.page.getByRole('button', { name: 'Mark All Read' });
+  }
+
+  get deleteAllButton() {
+    return this.page.getByRole('button', { name: 'Delete All' });
+  }
+
+  get pageTwoLink() {
+    return this.page.getByRole('link', { name: '2', exact: true });
+  }
+
   async goto() {
-    // Actual navigation will be added
-    // after inspecting the COMS interface.
+    await this.page.goto('/Notifications');
   }
 
-  async markAllAsRead() {
-    await this.page.getByRole('button', {
-      name: /mark all read/i
-    }).click();
-  }
-
-  async deleteAll() {
-    await this.page.getByRole('button', {
-      name: /delete all/i
-    }).click();
+  async goToPageTwo() {
+    await this.pageTwoLink.click();
   }
 }
 
