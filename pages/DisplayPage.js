@@ -1,4 +1,3 @@
-
 class DisplayPage {
   constructor(page) {
     this.page = page;
@@ -6,16 +5,31 @@ class DisplayPage {
 
   get themeButton() {
     return this.page.getByRole('button', {
-      name: /^(dark|light)$/i
+      name: /switch to (dark|light) mode/i
     });
   }
 
-  async switchTheme() {
+  get themeButtonText() {
+    return this.themeButton.locator('[data-theme-toggle-text]');
+  }
+
+  async ensureTheme(targetTheme) {
+    const currentTheme = await this.page.locator('html').getAttribute('data-theme');
+    if (currentTheme !== targetTheme) {
+      await this.themeButton.click();
+    }
+  }
+
+  async toggleTheme() {
     await this.themeButton.click();
   }
 
-  async getThemeButtonText() {
-    return await this.themeButton.innerText();
+  async focusThemeButton() {
+    await this.themeButton.focus();
+  }
+
+  async activateThemeButtonWithKeyboard(key = 'Enter') {
+    await this.themeButton.press(key);
   }
 }
 
