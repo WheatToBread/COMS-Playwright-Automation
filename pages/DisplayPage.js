@@ -3,6 +3,10 @@ class DisplayPage {
     this.page = page;
   }
 
+  get themeRoot() {
+    return this.page.locator('html');
+  }
+
   get themeButton() {
     return this.page.getByRole('button', {
       name: /switch to (dark|light) mode/i
@@ -14,7 +18,7 @@ class DisplayPage {
   }
 
   async ensureTheme(targetTheme) {
-    const currentTheme = await this.page.locator('html').getAttribute('data-theme');
+    const currentTheme = await this.themeRoot.getAttribute('data-theme');
     if (currentTheme !== targetTheme) {
       await this.themeButton.click();
     }
