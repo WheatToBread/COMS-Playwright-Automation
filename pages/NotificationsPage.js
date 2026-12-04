@@ -3,12 +3,16 @@ class NotificationsPage {
     this.page = page;
   }
 
+  get body() {
+    return this.page.locator('body');
+  }
+
   get heading() {
     return this.page.getByRole('heading', { name: 'Notifications' });
   }
 
   get unreadSummary() {
-    return this.page.locator('body');
+    return this.body;
   }
 
   get notificationLinks() {
@@ -33,6 +37,10 @@ class NotificationsPage {
 
   async goToPageTwo() {
     await this.pageTwoLink.click();
+  }
+
+  async goBack() {
+    await this.page.goBack();
   }
 }
 
