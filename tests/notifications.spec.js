@@ -1,82 +1,46 @@
-
 const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../pages/LoginPage');
-
-async function loginAsAdmin(page) {
-  const username = process.env.ADMIN_USERNAME;
-  const password = process.env.ADMIN_PASSWORD;
-
-  test.skip(!username || !password, 'Admin credentials are missing from .env');
-
-  const loginPage = new LoginPage(page);
-
-  await loginPage.goto();
-  await loginPage.login(username, password);
-
-  await expect(page).toHaveURL(/\/Dashboard\/Admin/i);
-}
+const { NotificationsPage } = require('../pages/NotificationsPage');
+const { loginAsAdmin } = require('../utils/auth');
 
 test.describe('Notifications Module', () => {
+  let notificationsPage;
 
-  test('NOT-001 - View notification list', async ({ page }) => {
-    await loginAsAdmin(page);
-
-    await page.goto('/Notifications');
-
-    await expect(page).toHaveURL(/\/Notifications/i);
-    await expect(
-      page.getByRole('heading', { name: 'Notifications' })
-    ).toBeVisible();
-
-    // Verify unread and total notification counts are displayed.
-    await expect(page.locator('body')).toContainText(
-      /\d+ unread\s+\d+ total/
-    );
-
-    // Verify notification entries are displayed.
-   // Only select notification links inside the main page content.
-const notificationLinks = page.locator(
-  'main a[href^="/Notifications/Open/"]'
-);
-
-await expect(notificationLinks.first()).toBeVisible();
-expect(await notificationLinks.count()).toBeGreaterThanOrEqual(12);
-
-    // Verify the bulk-action controls are available.
-    await expect(
-      page.getByRole('button', { name: 'Mark All Read' })
-    ).toBeVisible();
-
-    await expect(
-      page.getByRole('button', { name: 'Delete All' })
-    ).toBeVisible();
-
-    console.log(
-      'NOTIFICATION LINKS FOUND:',
-      await notificationLinks.count()
-    );
+  test.beforeEach(async ({ page }) => {
+    const loggedIn = await loginAsAdmin(page);
+    test.skip(!loggedIn, 'Admin credentials are missing from .env');
+    await expect(page).toHaveURL(/\/Dashboard\/Admin/i);
+    notificationsPage = new NotificationsPage(page);
   });
 
-  test('NOT-002 - Navigate notification pages', async ({ page }) => {
-    await loginAsAdmin(page);
+  test('NOT-001 - View notification list', async () => {
+    await notificationsPage.goto();
 
-    await page.goto('/Notifications');
+    await expect(notificationsPage.heading).toBeVisible();
+    await expect(notificationsPage.unreadSummary).toContainText(/\d+ unread\s+\d+ total/);
+    await expect(notificationsPage.notificationLinks).toHaveCount(12);
+    await expect(notificationsPage.notificationLinks.first()).toBeVisible();
+    await expect(notificationsPage.markAllReadButton).toBeVisible();
+    await expect(notificationsPage.deleteAllButton).toBeVisible();
+  });
 
-    // Verify the first page.
-    await expect(page.locator('body')).toContainText(
-      /Page 1 of \d+/
-    );
+  test('NOT-002 - Navigate to the second notification page', async ({ page }) => {
+    await notificationsPage.goto();
+    await expect(page.locator('body')).toContainText(/Page 1 of \d+/);
 
-    // Navigate to page 2.
-    await page.getByRole('link', { name: '2', exact: true }).click();
+    await notificationsPage.goToPageTwo();
 
     await expect(page).toHaveURL(/\/Notifications\?page=2/);
-
-    await expect(page.locator('body')).toContainText(
-      /Page 2 of \d+/
-    );
-
-    console.log('PAGINATION URL:', page.url());
+    await expect(page.locator('body')).toContainText(/Page 2 of \d+/);
   });
 
+  test('NOT-003 - Browser back returns to the first notification page', async ({ page }) => {
+    await notificationsPage.goto();
+    await notificationsPage.goToPageTwo();
+    await expect(page.locator('body')).toContainText(/Page 2 of \d+/);
+
+    await page.goBack();
+
+    await expect(page).toHaveURL(/\/Notifications$/);
+    await expect(page.locator('body')).toContainText(/Page 1 of \d+/);
+  });
 });
