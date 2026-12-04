@@ -1,18 +1,16 @@
-
 {
   "name": "coms-playwright-automation",
   "version": "1.0.0",
   "description": "Automated end-to-end testing for COMS using Playwright and Page Object Model.",
   "main": "index.js",
-  
-"scripts": {
-  "test": "playwright test",
-  "test:auth": "playwright test tests/auth.spec.js",
-  "test:headed": "playwright test --headed",
-  "test:ui": "playwright test --ui",
-  "report": "playwright show-report"
-}
-,
+  "scripts": {
+    "test": "playwright test",
+    "test:modules": "playwright test tests/display.spec.js tests/notifications.spec.js",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright test --reporter=html",
+    "report": "playwright show-report"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WheatToBread/COMS-Playwright-Automation.git"
